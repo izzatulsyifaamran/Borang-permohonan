@@ -155,9 +155,6 @@ if ($view === 'mysql') {
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="index.php">Borang</a>
-                </li>
-                <li class="nav-item">
                     <a class="nav-link" href="index.php?view=session">Session</a>
                 </li>
                 <li class="nav-item">

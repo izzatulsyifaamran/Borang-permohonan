@@ -89,7 +89,6 @@ $senarai_biasiswa = [
     'Biasiswa Bantuan Kewangan',
     'Biasiswa B40',
     'Biasiswa Yayasan',
-    'Lain-lain'
 ];
 if (!in_array($jenis_biasiswa, $senarai_biasiswa, true)) {
     $errors[] = "Sila pilih jenis biasiswa yang sah.";
