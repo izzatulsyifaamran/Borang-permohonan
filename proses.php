@@ -61,7 +61,7 @@ if (
     $semester === '' ||
     $cgpa === ''
 ) {
-    $errors[] = "Sila lengkapkan semua  borang.";
+    $errors[] = "Sila lengkapkan semua ruangan borang.";
 }
 
 // Semak jantina

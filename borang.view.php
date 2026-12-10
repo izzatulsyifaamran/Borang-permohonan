@@ -324,7 +324,7 @@
         <div class="content-card">
             <h2>Maklumat Cookies</h2>
             <div class="info-box">
-                Cookies menyimpan ringkasan maklumat pemohon dalam pelayar selama 30 hari.
+                Cookies menyimpan ringkasan maklumat pemohon dalam pelayar selama 5 minit.
             </div>
             <?php if (!empty($data_cookie)): ?>
                 <table class="table table-bordered">
