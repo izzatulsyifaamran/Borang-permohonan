@@ -37,19 +37,13 @@
 
     </div>
 
-    <!-- MESEJ -->
+    <!-- MESEJ BERJAYA -->
     <?php if (!empty($mesej)): ?>
+
         <div class="alert alert-success">
             <?= e($mesej) ?>
         </div>
-    <?php endif; ?>
 
-    <?php if (!empty($ralat)): ?>
-        <div class="alert alert-danger">
-            <?php foreach ($ralat as $error): ?>
-                <div><?= e($error) ?></div>
-            <?php endforeach; ?>
-        </div>
     <?php endif; ?>
 
     <div class="row justify-content-center">
@@ -64,9 +58,11 @@
                         Borang Permohonan Biasiswa
                     </h3>
 
-                    <form action="proses.php" method="POST">
+                    <form action="proses.php"
+                          method="POST"
+                          novalidate>
 
-                        <!-- NAMA -->
+                        <!-- NAMA PENUH -->
                         <div class="mb-3">
 
                             <label class="form-label fw-bold">
@@ -77,8 +73,16 @@
                             <input
                                 type="text"
                                 name="nama"
-                                class="form-control"
+                                class="form-control <?= isset($field_errors['nama']) ? 'is-invalid' : '' ?>"
                                 value="<?= e($borang_data['nama'] ?? '') ?>">
+
+                            <?php if (isset($field_errors['nama'])): ?>
+
+                                <div class="invalid-feedback">
+                                    <?= e($field_errors['nama']) ?>
+                                </div>
+
+                            <?php endif; ?>
 
                         </div>
 
@@ -95,9 +99,17 @@
                                 <input
                                     type="text"
                                     name="no_kp"
-                                    class="form-control"
+                                    class="form-control <?= isset($field_errors['no_kp']) ? 'is-invalid' : '' ?>"
                                     maxlength="20"
                                     value="<?= e($borang_data['no_kp'] ?? '') ?>">
+
+                                <?php if (isset($field_errors['no_kp'])): ?>
+
+                                    <div class="invalid-feedback">
+                                        <?= e($field_errors['no_kp']) ?>
+                                    </div>
+
+                                <?php endif; ?>
 
                             </div>
 
@@ -111,8 +123,16 @@
                                 <input
                                     type="text"
                                     name="no_pendaftaran"
-                                    class="form-control"
+                                    class="form-control <?= isset($field_errors['no_pendaftaran']) ? 'is-invalid' : '' ?>"
                                     value="<?= e($borang_data['no_pendaftaran'] ?? '') ?>">
+
+                                <?php if (isset($field_errors['no_pendaftaran'])): ?>
+
+                                    <div class="invalid-feedback">
+                                        <?= e($field_errors['no_pendaftaran']) ?>
+                                    </div>
+
+                                <?php endif; ?>
 
                             </div>
 
@@ -128,8 +148,9 @@
                                     <span class="text-danger">*</span>
                                 </label>
 
-                                <select name="jantina"
-                                        class="form-select">
+                                <select
+                                    name="jantina"
+                                    class="form-select <?= isset($field_errors['jantina']) ? 'is-invalid' : '' ?>">
 
                                     <option value="">
                                         -- Pilih Jantina --
@@ -149,6 +170,14 @@
 
                                 </select>
 
+                                <?php if (isset($field_errors['jantina'])): ?>
+
+                                    <div class="invalid-feedback">
+                                        <?= e($field_errors['jantina']) ?>
+                                    </div>
+
+                                <?php endif; ?>
+
                             </div>
 
                             <div class="col-md-6 mb-3">
@@ -161,8 +190,16 @@
                                 <input
                                     type="tel"
                                     name="telefon"
-                                    class="form-control"
+                                    class="form-control <?= isset($field_errors['telefon']) ? 'is-invalid' : '' ?>"
                                     value="<?= e($borang_data['telefon'] ?? '') ?>">
+
+                                <?php if (isset($field_errors['telefon'])): ?>
+
+                                    <div class="invalid-feedback">
+                                        <?= e($field_errors['telefon']) ?>
+                                    </div>
+
+                                <?php endif; ?>
 
                             </div>
 
@@ -186,8 +223,9 @@
                             ];
                             ?>
 
-                            <select name="jenis_biasiswa"
-                                    class="form-select">
+                            <select
+                                name="jenis_biasiswa"
+                                class="form-select <?= isset($field_errors['jenis_biasiswa']) ? 'is-invalid' : '' ?>">
 
                                 <option value="">
                                     -- Pilih Jenis Biasiswa --
@@ -205,9 +243,17 @@
 
                             </select>
 
+                            <?php if (isset($field_errors['jenis_biasiswa'])): ?>
+
+                                <div class="invalid-feedback">
+                                    <?= e($field_errors['jenis_biasiswa']) ?>
+                                </div>
+
+                            <?php endif; ?>
+
                         </div>
 
-                        <!-- SEBAB -->
+                        <!-- SEBAB MEMOHON -->
                         <div class="mb-3">
 
                             <label class="form-label fw-bold">
@@ -217,12 +263,20 @@
 
                             <textarea
                                 name="sebab"
-                                class="form-control"
+                                class="form-control <?= isset($field_errors['sebab']) ? 'is-invalid' : '' ?>"
                                 rows="4"><?= e($borang_data['sebab'] ?? '') ?></textarea>
+
+                            <?php if (isset($field_errors['sebab'])): ?>
+
+                                <div class="invalid-feedback">
+                                    <?= e($field_errors['sebab']) ?>
+                                </div>
+
+                            <?php endif; ?>
 
                         </div>
 
-                        <!-- PROGRAM -->
+                        <!-- PROGRAM PENGAJIAN -->
                         <div class="mb-3">
 
                             <label class="form-label fw-bold">
@@ -240,8 +294,9 @@
                             ];
                             ?>
 
-                            <select name="program"
-                                    class="form-select">
+                            <select
+                                name="program"
+                                class="form-select <?= isset($field_errors['program']) ? 'is-invalid' : '' ?>">
 
                                 <option value="">
                                     -- Pilih Program --
@@ -259,6 +314,14 @@
 
                             </select>
 
+                            <?php if (isset($field_errors['program'])): ?>
+
+                                <div class="invalid-feedback">
+                                    <?= e($field_errors['program']) ?>
+                                </div>
+
+                            <?php endif; ?>
+
                         </div>
 
                         <!-- SEMESTER DAN CGPA -->
@@ -271,8 +334,9 @@
                                     <span class="text-danger">*</span>
                                 </label>
 
-                                <select name="semester"
-                                        class="form-select">
+                                <select
+                                    name="semester"
+                                    class="form-select <?= isset($field_errors['semester']) ? 'is-invalid' : '' ?>">
 
                                     <option value="">
                                         -- Pilih Semester --
@@ -290,6 +354,14 @@
 
                                 </select>
 
+                                <?php if (isset($field_errors['semester'])): ?>
+
+                                    <div class="invalid-feedback">
+                                        <?= e($field_errors['semester']) ?>
+                                    </div>
+
+                                <?php endif; ?>
+
                             </div>
 
                             <div class="col-md-6 mb-3">
@@ -302,29 +374,31 @@
                                 <input
                                     type="number"
                                     name="cgpa"
-                                    class="form-control"
+                                    class="form-control <?= isset($field_errors['cgpa']) ? 'is-invalid' : '' ?>"
                                     min="0"
                                     max="4"
                                     step="0.01"
                                     value="<?= e($borang_data['cgpa'] ?? '') ?>">
 
+                                <?php if (isset($field_errors['cgpa'])): ?>
+
+                                    <div class="invalid-feedback">
+                                        <?= e($field_errors['cgpa']) ?>
+                                    </div>
+
+                                <?php endif; ?>
+
                             </div>
 
                         </div>
 
-                        <!-- BUTTON -->
+                        <!-- BUTANG HANTAR SAHAJA -->
                         <div class="text-center mt-4">
 
                             <button
                                 type="submit"
                                 class="btn btn-primary px-4">
                                 Hantar Permohonan
-                            </button>
-
-                            <button
-                                type="reset"
-                                class="btn btn-secondary px-4">
-                                Reset
                             </button>
 
                         </div>

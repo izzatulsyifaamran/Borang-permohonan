@@ -101,8 +101,20 @@ if (
     $errors[] = "CGPA mestilah antara 0.00 hingga 4.00.";
 }
 
+// Jika terdapat ralat
 if (!empty($errors)) {
+
     $_SESSION['ralat'] = $errors;
+
+    $_SESSION['field_errors'] = [];
+
+    foreach ($data as $field => $value) {
+        if ($value === '') {
+            $_SESSION['field_errors'][$field] =
+                "Ruangan ini wajib diisi.";
+        }
+    }
+
     $conn->close();
 
     header("Location: index.php");

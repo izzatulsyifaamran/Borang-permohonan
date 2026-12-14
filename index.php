@@ -27,8 +27,13 @@ if (!in_array($view, $allowed_views, true)) {
 // Mesej
 $mesej = $_SESSION['mesej'] ?? '';
 $ralat = $_SESSION['ralat'] ?? [];
+$field_errors = $_SESSION['field_errors'] ?? [];
 
-unset($_SESSION['mesej'], $_SESSION['ralat']);
+unset(
+    $_SESSION['mesej'],
+    $_SESSION['ralat'],
+    $_SESSION['field_errors']
+);
 
 // Data Session
 $data_session = $_SESSION['permohonan'] ?? [];
