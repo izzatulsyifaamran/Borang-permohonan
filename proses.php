@@ -12,13 +12,13 @@ if ($conn->connect_error) {
 
 $conn->set_charset("utf8mb4");
 
-// Pastikan borang dihantar menggunakan POST
+// Pastikan permintaan menggunakan POST
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: index.php");
     exit();
 }
 
-// Ambil data daripada borang
+// Ambil data borang
 $nama = trim($_POST['nama'] ?? '');
 $no_kp = trim($_POST['no_kp'] ?? '');
 $no_pendaftaran = trim($_POST['no_pendaftaran'] ?? '');
@@ -30,7 +30,7 @@ $program = trim($_POST['program'] ?? '');
 $semester = trim($_POST['semester'] ?? '');
 $cgpa = trim($_POST['cgpa'] ?? '');
 
-// Simpan input dalam session
+// Simpan data dalam session
 $_SESSION['permohonan'] = [
     'nama' => $nama,
     'no_kp' => $no_kp,
@@ -44,10 +44,9 @@ $_SESSION['permohonan'] = [
     'cgpa' => $cgpa
 ];
 
-// Senarai ralat
+// Validasi
 $errors = [];
 
-// Semak ruangan kosong
 if (
     $nama === '' ||
     $no_kp === '' ||
@@ -63,12 +62,10 @@ if (
     $errors[] = "Sila lengkapkan semua ruangan borang.";
 }
 
-// Semak jantina
 if (!in_array($jantina, ['Lelaki', 'Perempuan'], true)) {
     $errors[] = "Sila pilih jantina yang sah.";
 }
 
-// Semak semester
 if (
     filter_var($semester, FILTER_VALIDATE_INT) === false ||
     (int)$semester < 1 ||
@@ -77,7 +74,6 @@ if (
     $errors[] = "Semester mestilah antara 1 hingga 6.";
 }
 
-// Semak CGPA
 if (
     !is_numeric($cgpa) ||
     (float)$cgpa < 0 ||
@@ -86,7 +82,6 @@ if (
     $errors[] = "CGPA mestilah antara 0.00 hingga 4.00.";
 }
 
-// Semak jenis biasiswa
 $senarai_biasiswa = [
     'Biasiswa Kecemerlangan Akademik',
     'Biasiswa Bantuan Kewangan',
@@ -99,7 +94,6 @@ if (!in_array($jenis_biasiswa, $senarai_biasiswa, true)) {
     $errors[] = "Sila pilih jenis biasiswa yang sah.";
 }
 
-// Semak program
 $senarai_program = [
     'Diploma Teknologi Maklumat',
     'Diploma Teknologi Digital',
@@ -114,7 +108,6 @@ if (!in_array($program, $senarai_program, true)) {
 
 // Jika terdapat ralat
 if (!empty($errors)) {
-
     $_SESSION['ralat'] = $errors;
 
     $conn->close();
@@ -127,9 +120,11 @@ if (!empty($errors)) {
 $semester = (int)$semester;
 $cgpa = (float)$cgpa;
 
-// SQL untuk INSERT atau UPDATE rekod
+// INSERT pertama, UPDATE selepas itu
+// ID tetap 1 memastikan rekod sama dikemas kini
 $sql = "INSERT INTO permohonan_biasiswa
 (
+    id,
     nama,
     no_kp,
     no_pendaftaran,
@@ -141,11 +136,12 @@ $sql = "INSERT INTO permohonan_biasiswa
     semester,
     cgpa
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
 ON DUPLICATE KEY UPDATE
     nama = VALUES(nama),
     no_kp = VALUES(no_kp),
+    no_pendaftaran = VALUES(no_pendaftaran),
     jantina = VALUES(jantina),
     telefon = VALUES(telefon),
     jenis_biasiswa = VALUES(jenis_biasiswa),
@@ -154,11 +150,9 @@ ON DUPLICATE KEY UPDATE
     semester = VALUES(semester),
     cgpa = VALUES(cgpa)";
 
-// Prepared statement
 $stmt = $conn->prepare($sql);
 
 if (!$stmt) {
-
     $_SESSION['ralat'] = [
         "Ralat menyediakan arahan SQL."
     ];
@@ -184,31 +178,16 @@ $stmt->bind_param(
     $cgpa
 );
 
-// Jalankan arahan SQL
+// Jalankan SQL
 if ($stmt->execute()) {
 
-    // Simpan data dalam session
-    $_SESSION['permohonan'] = [
-        'nama' => $nama,
-        'no_kp' => $no_kp,
-        'no_pendaftaran' => $no_pendaftaran,
-        'jantina' => $jantina,
-        'telefon' => $telefon,
-        'jenis_biasiswa' => $jenis_biasiswa,
-        'sebab' => $sebab,
-        'program' => $program,
-        'semester' => $semester,
-        'cgpa' => $cgpa
-    ];
-
-    // Simpan data dalam cookies
+    // Simpan cookies
     $cookie_data = [
         'nama' => $nama,
         'no_pendaftaran' => $no_pendaftaran,
         'jenis_biasiswa' => $jenis_biasiswa
     ];
 
-    // Cookies selama 5 minit
     setcookie(
         "permohonan_cookie",
         json_encode($cookie_data),
@@ -220,9 +199,8 @@ if ($stmt->execute()) {
         ]
     );
 
-    // Mesej berjaya
     $_SESSION['mesej'] =
-        "Permohonan biasiswa berjaya dihantar dan disimpan!";
+        "Maklumat permohonan berjaya disimpan.";
 
 } else {
 
@@ -235,7 +213,7 @@ if ($stmt->execute()) {
 $stmt->close();
 $conn->close();
 
-// Kembali ke halaman utama
+// Kembali ke borang
 header("Location: index.php");
 exit();
 ?>
