@@ -12,13 +12,13 @@ if ($conn->connect_error) {
 
 $conn->set_charset("utf8mb4");
 
-// Pastikan permintaan menggunakan POST
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+// Pastikan POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: index.php");
     exit();
 }
 
-// Ambil data borang
+// Ambil data
 $nama = trim($_POST['nama'] ?? '');
 $no_kp = trim($_POST['no_kp'] ?? '');
 $no_pendaftaran = trim($_POST['no_pendaftaran'] ?? '');
@@ -30,8 +30,8 @@ $program = trim($_POST['program'] ?? '');
 $semester = trim($_POST['semester'] ?? '');
 $cgpa = trim($_POST['cgpa'] ?? '');
 
-// Simpan data dalam session
-$_SESSION['permohonan'] = [
+// Data borang
+$data = [
     'nama' => $nama,
     'no_kp' => $no_kp,
     'no_pendaftaran' => $no_pendaftaran,
@@ -44,26 +44,45 @@ $_SESSION['permohonan'] = [
     'cgpa' => $cgpa
 ];
 
-// Validasi
+// Simpan session
+$_SESSION['permohonan'] = $data;
+
+// Validasi PHP
 $errors = [];
 
-if (
-    $nama === '' ||
-    $no_kp === '' ||
-    $no_pendaftaran === '' ||
-    $jantina === '' ||
-    $telefon === '' ||
-    $jenis_biasiswa === '' ||
-    $sebab === '' ||
-    $program === '' ||
-    $semester === '' ||
-    $cgpa === ''
-) {
-    $errors[] = "Sila lengkapkan semua ruangan borang.";
+foreach ($data as $value) {
+    if ($value === '') {
+        $errors[] = "Sila lengkapkan semua ruangan.";
+        break;
+    }
 }
 
 if (!in_array($jantina, ['Lelaki', 'Perempuan'], true)) {
-    $errors[] = "Sila pilih jantina yang sah.";
+    $errors[] = "Jantina tidak sah.";
+}
+
+$senarai_biasiswa = [
+    'Biasiswa Kecemerlangan Akademik',
+    'Biasiswa Bantuan Kewangan',
+    'Biasiswa B40',
+    'Biasiswa Yayasan',
+    'Lain-lain'
+];
+
+if (!in_array($jenis_biasiswa, $senarai_biasiswa, true)) {
+    $errors[] = "Jenis biasiswa tidak sah.";
+}
+
+$senarai_program = [
+    'Diploma Teknologi Maklumat',
+    'Diploma Teknologi Digital',
+    'Diploma Kejuruteraan',
+    'Diploma Perakaunan',
+    'Lain-lain'
+];
+
+if (!in_array($program, $senarai_program, true)) {
+    $errors[] = "Program pengajian tidak sah.";
 }
 
 if (
@@ -82,111 +101,101 @@ if (
     $errors[] = "CGPA mestilah antara 0.00 hingga 4.00.";
 }
 
-$senarai_biasiswa = [
-    'Biasiswa Kecemerlangan Akademik',
-    'Biasiswa Bantuan Kewangan',
-    'Biasiswa B40',
-    'Biasiswa Yayasan',
-    'Lain-lain'
-];
-
-if (!in_array($jenis_biasiswa, $senarai_biasiswa, true)) {
-    $errors[] = "Sila pilih jenis biasiswa yang sah.";
-}
-
-$senarai_program = [
-    'Diploma Teknologi Maklumat',
-    'Diploma Teknologi Digital',
-    'Diploma Kejuruteraan',
-    'Diploma Perakaunan',
-    'Lain-lain'
-];
-
-if (!in_array($program, $senarai_program, true)) {
-    $errors[] = "Sila pilih program pengajian yang sah.";
-}
-
-// Jika terdapat ralat
 if (!empty($errors)) {
     $_SESSION['ralat'] = $errors;
-
     $conn->close();
 
     header("Location: index.php");
     exit();
 }
 
-// Tukar jenis data
 $semester = (int)$semester;
 $cgpa = (float)$cgpa;
 
-// INSERT pertama, UPDATE selepas itu
-// ID tetap 1 memastikan rekod sama dikemas kini
-$sql = "INSERT INTO permohonan_biasiswa
-(
-    id,
-    nama,
-    no_kp,
-    no_pendaftaran,
-    jantina,
-    telefon,
-    jenis_biasiswa,
-    sebab,
-    program,
-    semester,
-    cgpa
-)
-VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+// Mulakan transaksi
+$conn->begin_transaction();
 
-ON DUPLICATE KEY UPDATE
-    nama = VALUES(nama),
-    no_kp = VALUES(no_kp),
-    no_pendaftaran = VALUES(no_pendaftaran),
-    jantina = VALUES(jantina),
-    telefon = VALUES(telefon),
-    jenis_biasiswa = VALUES(jenis_biasiswa),
-    sebab = VALUES(sebab),
-    program = VALUES(program),
-    semester = VALUES(semester),
-    cgpa = VALUES(cgpa)";
+try {
 
-$stmt = $conn->prepare($sql);
+    // Semak rekod ID 1
+    $semak = $conn->query(
+        "SELECT id FROM permohonan_biasiswa
+         WHERE id = 1"
+    );
 
-if (!$stmt) {
-    $_SESSION['ralat'] = [
-        "Ralat menyediakan arahan SQL."
-    ];
+    if (!$semak) {
+        throw new Exception("Gagal menyemak rekod.");
+    }
 
-    $conn->close();
+    if ($semak->num_rows > 0) {
 
-    header("Location: index.php");
-    exit();
-}
+        // UPDATE rekod sedia ada
+        $sql = "UPDATE permohonan_biasiswa SET
+            nama = ?,
+            no_kp = ?,
+            no_pendaftaran = ?,
+            jantina = ?,
+            telefon = ?,
+            jenis_biasiswa = ?,
+            sebab = ?,
+            program = ?,
+            semester = ?,
+            cgpa = ?
+            WHERE id = 1";
 
-// Bind parameter
-$stmt->bind_param(
-    "ssssssssid",
-    $nama,
-    $no_kp,
-    $no_pendaftaran,
-    $jantina,
-    $telefon,
-    $jenis_biasiswa,
-    $sebab,
-    $program,
-    $semester,
-    $cgpa
-);
+    } else {
 
-// Jalankan SQL
-if ($stmt->execute()) {
+        // INSERT rekod pertama
+        $sql = "INSERT INTO permohonan_biasiswa
+        (
+            id,
+            nama,
+            no_kp,
+            no_pendaftaran,
+            jantina,
+            telefon,
+            jenis_biasiswa,
+            sebab,
+            program,
+            semester,
+            cgpa
+        )
+        VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-    // Simpan cookies
-    $cookie_data = [
-        'nama' => $nama,
-        'no_pendaftaran' => $no_pendaftaran,
-        'jenis_biasiswa' => $jenis_biasiswa
-    ];
+    }
+
+    $stmt = $conn->prepare($sql);
+
+    if (!$stmt) {
+        throw new Exception("Gagal menyediakan SQL.");
+    }
+
+    $stmt->bind_param(
+        "ssssssssid",
+        $nama,
+        $no_kp,
+        $no_pendaftaran,
+        $jantina,
+        $telefon,
+        $jenis_biasiswa,
+        $sebab,
+        $program,
+        $semester,
+        $cgpa
+    );
+
+    if (!$stmt->execute()) {
+        throw new Exception("Gagal menyimpan rekod.");
+    }
+
+    $stmt->close();
+
+    // Simpan perubahan
+    $conn->commit();
+
+    // Simpan cookies selama 5 minit
+    // Simpan semua medan supaya boleh diisi semula
+    $cookie_data = $data;
 
     setcookie(
         "permohonan_cookie",
@@ -199,21 +208,19 @@ if ($stmt->execute()) {
         ]
     );
 
-    $_SESSION['mesej'] =
-        "Maklumat permohonan berjaya disimpan.";
+    $_SESSION['mesej'] = "Maklumat berjaya disimpan.";
 
-} else {
+} catch (Exception $e) {
+
+    $conn->rollback();
 
     $_SESSION['ralat'] = [
-        "Ralat semasa menyimpan data dalam database."
+        "Ralat semasa menyimpan maklumat."
     ];
 }
 
-// Tutup sambungan
-$stmt->close();
 $conn->close();
 
-// Kembali ke borang
 header("Location: index.php");
 exit();
 ?>

@@ -5,7 +5,7 @@ session_start();
 $conn = new mysqli("localhost", "root", "", "borang_permohonan");
 
 if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+    die("Sambungan database gagal.");
 }
 
 $conn->set_charset("utf8mb4");
@@ -15,7 +15,7 @@ function e($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-// Pilih halaman
+// Pilihan sumber data
 $view = $_GET['view'] ?? 'form';
 
 $allowed_views = ['form', 'session', 'cookies', 'mysql'];
@@ -24,52 +24,71 @@ if (!in_array($view, $allowed_views, true)) {
     $view = 'form';
 }
 
-// Mesej session
+// Mesej
 $mesej = $_SESSION['mesej'] ?? '';
 $ralat = $_SESSION['ralat'] ?? [];
 
 unset($_SESSION['mesej'], $_SESSION['ralat']);
 
-// Data session
+// Data Session
 $data_session = $_SESSION['permohonan'] ?? [];
 
-// Data cookies
+// Data Cookies
 $data_cookie = [];
 
 if (isset($_COOKIE['permohonan_cookie'])) {
-    $data_cookie = json_decode(
+    $decoded = json_decode(
         $_COOKIE['permohonan_cookie'],
         true
     );
-}
 
-if (!is_array($data_cookie)) {
-    $data_cookie = [];
-}
-
-// Data untuk kekalkan isi borang
-// Utamakan Session, jika tiada guna Cookies
-$borang_data = !empty($data_session)
-    ? $data_session
-    : $data_cookie;
-
-// Data MySQL
-$senarai_permohonan = [];
-
-if ($view === 'mysql') {
-
-    $sql = "SELECT * FROM permohonan_biasiswa ORDER BY id DESC";
-
-    $result = $conn->query($sql);
-
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $senarai_permohonan[] = $row;
-        }
+    if (is_array($decoded)) {
+        $data_cookie = $decoded;
     }
 }
 
-// Paparkan interface
+// Data MySQL
+$data_mysql = [];
+
+$stmt = $conn->prepare(
+    "SELECT * FROM permohonan_biasiswa WHERE id = 1 LIMIT 1"
+);
+
+if ($stmt) {
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    if ($result) {
+        $data_mysql = $result->fetch_assoc() ?: [];
+    }
+
+    $stmt->close();
+}
+
+// Pilih data untuk dipaparkan dalam borang
+$borang_data = [];
+
+switch ($view) {
+    case 'session':
+        $borang_data = $data_session;
+        break;
+
+    case 'cookies':
+        $borang_data = $data_cookie;
+        break;
+
+    case 'mysql':
+        $borang_data = $data_mysql;
+        break;
+
+    default:
+        $borang_data = !empty($data_session)
+            ? $data_session
+            : [];
+        break;
+}
+
+// Paparkan borang
 require 'borang.view.php';
 
 $conn->close();
